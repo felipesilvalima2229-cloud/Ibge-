@@ -5,9 +5,10 @@ import { AuthProvider, useAuth } from '@/components/auth/auth-provider';
 import { LoginForm } from '@/components/auth/login-form';
 import { Dashboard } from '@/components/dashboard/dashboard';
 import { Quiz } from '@/components/quiz/quiz';
+import { Ranking } from '@/components/ranking/ranking';
 import { Skeleton } from '@/components/ui/skeleton';
 
-type Screen = 'loading' | 'login' | 'dashboard' | 'quiz';
+type Screen = 'loading' | 'login' | 'dashboard' | 'quiz' | 'ranking';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -26,15 +27,14 @@ function AppContent() {
     setScreen('quiz');
   }, []);
 
-  const handleQuizComplete = useCallback(() => {
-    setQuizCompleted(true);
-    localStorage.setItem('ibge_quiz_done', 'true');
-    setScreen('dashboard');
+  const handleGoToRanking = useCallback(() => {
+    setScreen('ranking');
   }, []);
 
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem('ibge_quiz_done');
-    setScreen('login');
+  const handleQuizComplete = useCallback((_score: number, _total: number, _percentage: number) => {
+    setQuizCompleted(true);
+    localStorage.setItem('ibge_quiz_done', 'true');
+    setScreen('ranking'); // After quiz, go to ranking
   }, []);
 
   const handleBackToDashboard = useCallback(() => {
@@ -63,10 +63,32 @@ function AppContent() {
   }
 
   if (currentScreen === 'quiz') {
-    return <Quiz onComplete={handleQuizComplete} onBack={handleBackToDashboard} />;
+    return (
+      <Quiz
+        onComplete={handleQuizComplete}
+        onBack={handleBackToDashboard}
+        userName={user?.name || user?.email?.split('@')[0] || 'Usuário'}
+        userEmail={user?.email || ''}
+      />
+    );
   }
 
-  return <Dashboard onGoToQuiz={handleGoToQuiz} quizCompleted={quizCompleted} />;
+  if (currentScreen === 'ranking') {
+    return (
+      <Ranking
+        onBack={handleBackToDashboard}
+        currentUserEmail={user?.email}
+      />
+    );
+  }
+
+  return (
+    <Dashboard
+      onGoToQuiz={handleGoToQuiz}
+      onGoToRanking={handleGoToRanking}
+      quizCompleted={quizCompleted}
+    />
+  );
 }
 
 export default function Home() {

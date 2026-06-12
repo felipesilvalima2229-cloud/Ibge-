@@ -31,16 +31,19 @@ type Answer = {
 type QuizState = 'intro' | 'playing' | 'feedback' | 'results';
 
 interface QuizProps {
-  onComplete?: () => void;
+  onComplete?: (score: number, totalQuestions: number, percentage: number) => void;
   onBack?: () => void;
+  userName?: string;
+  userEmail?: string;
 }
 
-export function Quiz({ onComplete, onBack }: QuizProps) {
+export function Quiz({ onComplete, onBack, userName, userEmail }: QuizProps) {
   const [state, setState] = useState<QuizState>('intro');
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [shuffledQuestions, setShuffledQuestions] = useState<QuizQuestion[]>([]);
+  const [startTime] = useState(Date.now());
 
   const startQuiz = useCallback(() => {
     const shuffled = [...quizQuestions].sort(() => Math.random() - 0.5);
@@ -70,12 +73,31 @@ export function Quiz({ onComplete, onBack }: QuizProps) {
   const handleNext = useCallback(() => {
     if (currentQ + 1 >= totalQuestions) {
       setState('results');
+      // Submit score to ranking API
+      const finalCorrect = [...answers, selectedOption !== null && question ? { questionId: question.id, selected: selectedOption, correct: selectedOption === question.correctIndex } : null].filter(Boolean).length;
+      const finalScore = totalQuestions > 0 ? Math.round((finalCorrect / totalQuestions) * 100) : 0;
+      const timeSeconds = Math.round((Date.now() - startTime) / 1000);
+      
+      // Submit to API
+      fetch('/api/ranking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: `user-${Date.now()}`,
+          name: userName || 'Usuário',
+          email: userEmail || '',
+          score: finalCorrect,
+          totalQuestions,
+          percentage: finalScore,
+          timeSeconds,
+        }),
+      }).catch(() => {});
     } else {
       setCurrentQ(prev => prev + 1);
       setSelectedOption(null);
       setState('playing');
     }
-  }, [currentQ, totalQuestions]);
+  }, [currentQ, totalQuestions, answers, selectedOption, question, startTime, userName, userEmail]);
 
   const correctCount = answers.filter(a => a.correct).length;
   const score = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
@@ -255,7 +277,7 @@ export function Quiz({ onComplete, onBack }: QuizProps) {
             <Button
               variant="outline"
               onClick={() => {
-                onComplete?.();
+                onComplete?.(correctCount, totalQuestions, score);
               }}
               className="w-full gap-2"
             >

@@ -37,6 +37,7 @@ import {
   BookOpen,
   Brain,
   CheckCircle2,
+  Trophy,
 } from 'lucide-react';
 import {
   LineChart,
@@ -60,10 +61,11 @@ const CHART_COLORS = ['#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#e
 
 interface DashboardProps {
   onGoToQuiz?: () => void;
+  onGoToRanking?: () => void;
   quizCompleted?: boolean;
 }
 
-export function Dashboard({ onGoToQuiz, quizCompleted }: DashboardProps) {
+export function Dashboard({ onGoToQuiz, onGoToRanking, quizCompleted }: DashboardProps) {
   const { user, signOut, isDemo } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -93,8 +95,17 @@ export function Dashboard({ onGoToQuiz, quizCompleted }: DashboardProps) {
               <Button
                 variant="outline"
                 size="sm"
+                onClick={onGoToRanking}
+                className="gap-1.5 text-amber-700 border-amber-300 bg-amber-50 hover:bg-amber-100 dark:text-amber-400 dark:border-amber-700 dark:bg-amber-900/20"
+              >
+                <Trophy className="w-4 h-4" />
+                <span className="hidden sm:inline">Ranking</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={onGoToQuiz}
-                className={`gap-1.5 ${quizCompleted ? 'text-emerald-600 border-emerald-300 bg-emerald-50 hover:bg-emerald-100' : 'text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100'}`}
+                className={`gap-1.5 ${quizCompleted ? 'text-emerald-600 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-400 dark:border-emerald-700 dark:bg-emerald-900/20' : 'text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100 dark:text-amber-400 dark:border-amber-700 dark:bg-amber-900/20'}`}
               >
                 {quizCompleted ? (
                   <>
