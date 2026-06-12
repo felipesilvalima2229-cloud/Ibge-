@@ -7,31 +7,46 @@ import { Dashboard } from '@/components/dashboard/dashboard';
 import { Quiz } from '@/components/quiz/quiz';
 import { Skeleton } from '@/components/ui/skeleton';
 
+type Screen = 'loading' | 'login' | 'dashboard' | 'quiz';
+
 function AppContent() {
   const { user, loading } = useAuth();
-  const [quizDone, setQuizDone] = useState(() => {
+  const [screen, setScreen] = useState<Screen>('loading');
+  const [quizCompleted, setQuizCompleted] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('ibge_quiz_done') === 'true';
     }
     return false;
   });
 
-  const handleQuizComplete = useCallback(() => {
-    setQuizDone(true);
-    localStorage.setItem('ibge_quiz_done', 'true');
+  // Derive screen from auth state
+  const currentScreen: Screen = loading ? 'loading' : !user ? 'login' : screen === 'login' || screen === 'loading' ? 'dashboard' : screen;
+
+  const handleGoToQuiz = useCallback(() => {
+    setScreen('quiz');
   }, []);
 
-  // Reset quiz when user is not logged in
-  const shouldShowQuiz = user && !quizDone;
+  const handleQuizComplete = useCallback(() => {
+    setQuizCompleted(true);
+    localStorage.setItem('ibge_quiz_done', 'true');
+    setScreen('dashboard');
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem('ibge_quiz_done');
+    setScreen('login');
+  }, []);
+
+  const handleBackToDashboard = useCallback(() => {
+    setScreen('dashboard');
+  }, []);
 
   // Clear quiz state on logout
-  if (!user && quizDone) {
+  if (!user && quizCompleted) {
     localStorage.removeItem('ibge_quiz_done');
-    // We don't call setQuizDone here to avoid the lint issue
-    // The user is null so quiz won't show anyway
   }
 
-  if (loading) {
+  if (currentScreen === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
         <div className="space-y-4 w-full max-w-md px-4">
@@ -43,15 +58,15 @@ function AppContent() {
     );
   }
 
-  if (!user) {
+  if (currentScreen === 'login' || !user) {
     return <LoginForm />;
   }
 
-  if (shouldShowQuiz) {
-    return <Quiz onComplete={handleQuizComplete} />;
+  if (currentScreen === 'quiz') {
+    return <Quiz onComplete={handleQuizComplete} onBack={handleBackToDashboard} />;
   }
 
-  return <Dashboard />;
+  return <Dashboard onGoToQuiz={handleGoToQuiz} quizCompleted={quizCompleted} />;
 }
 
 export default function Home() {

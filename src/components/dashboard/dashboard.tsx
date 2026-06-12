@@ -35,6 +35,8 @@ import {
   Sparkles,
   ExternalLink,
   BookOpen,
+  Brain,
+  CheckCircle2,
 } from 'lucide-react';
 import {
   LineChart,
@@ -56,7 +58,12 @@ import {
 
 const CHART_COLORS = ['#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#f97316'];
 
-export function Dashboard() {
+interface DashboardProps {
+  onGoToQuiz?: () => void;
+  quizCompleted?: boolean;
+}
+
+export function Dashboard({ onGoToQuiz, quizCompleted }: DashboardProps) {
   const { user, signOut, isDemo } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -83,6 +90,24 @@ export function Dashboard() {
                   Demo
                 </Badge>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onGoToQuiz}
+                className={`gap-1.5 ${quizCompleted ? 'text-emerald-600 border-emerald-300 bg-emerald-50 hover:bg-emerald-100' : 'text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100'}`}
+              >
+                {quizCompleted ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Quiz Concluído</span>
+                  </>
+                ) : (
+                  <>
+                    <Brain className="w-4 h-4" />
+                    <span className="hidden sm:inline">Fazer Quiz</span>
+                  </>
+                )}
+              </Button>
               <div className="flex items-center gap-2 text-sm">
                 <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center text-emerald-700 dark:text-emerald-300 text-xs font-bold">
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}

@@ -32,9 +32,10 @@ type QuizState = 'intro' | 'playing' | 'feedback' | 'results';
 
 interface QuizProps {
   onComplete?: () => void;
+  onBack?: () => void;
 }
 
-export function Quiz({ onComplete }: QuizProps) {
+export function Quiz({ onComplete, onBack }: QuizProps) {
   const [state, setState] = useState<QuizState>('intro');
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -152,11 +153,17 @@ export function Quiz({ onComplete }: QuizProps) {
               </a>
             </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex flex-col gap-3">
             <Button onClick={startQuiz} className="w-full bg-emerald-600 hover:bg-emerald-700 text-lg py-6 gap-2">
               <Brain className="w-5 h-5" />
               Iniciar Quiz
             </Button>
+            {onBack && (
+              <Button variant="outline" onClick={onBack} className="w-full gap-2">
+                <BarChart3 className="w-4 h-4" />
+                Voltar ao Dashboard
+              </Button>
+            )}
           </CardFooter>
         </Card>
       </div>
@@ -253,7 +260,7 @@ export function Quiz({ onComplete }: QuizProps) {
               className="w-full gap-2"
             >
               <BarChart3 className="w-4 h-4" />
-              Acessar Dashboard
+              Voltar ao Dashboard
             </Button>
           </CardFooter>
         </Card>
